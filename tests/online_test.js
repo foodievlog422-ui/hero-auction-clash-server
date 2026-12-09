@@ -17,13 +17,50 @@
  */
 const { spawn } = require('child_process');
 const http = require('http');
+const https = require('https');
 const os = require('os');
 const path = require('path');
 const fs = require('fs');
 const WebSocket = require('ws');
 
 const PORT = 18091;
-const URL = `ws://127.0.0.1:${PORT}`;
+// SERVER_URL env var: run against an already-running server (e.g. the
+// live Render deployment) instead of spawning a local one.
+const EXTERNAL = process.env.SERVER_URL || null;
+const URL = EXTERNAL || `ws://127.0.0.1:${PORT}`;
+const HEALTH_URL = EXTERNAL
+  ? EXTERNAL.replace(/^ws/, 'http') + '/health'
+  : `http://127.0.0.1:${PORT}/health`;
+// This VM reaches the internet only through an egress proxy (env vars).
+// Node's http/https honour it (NODE_USE_ENV_PROXY=1) but the `ws` library
+// does not, so external wss:// targets need an explicit CONNECT agent.
+const net = require('net');
+const tls = require('tls');
+class EgressProxyAgent extends https.Agent {
+  createConnection(options, cb) {
+    const p = new globalThis.URL(process.env.https_proxy || process.env.HTTPS_PROXY);
+    const auth = p.username
+      ? { 'Proxy-Authorization': 'Basic ' + Buffer.from(`${decodeURIComponent(p.username)}:${decodeURIComponent(p.password)}`).toString('base64') }
+      : {};
+    const req = http.request({
+      host: p.hostname, port: Number(p.port || 3128), method: 'CONNECT',
+      path: `${options.host}:${options.port || 443}`, headers: auth,
+    });
+    req.on('connect', (res, socket) => {
+      if (res.statusCode !== 200) { socket.destroy(); cb(new Error('proxy CONNECT status ' + res.statusCode)); return; }
+      const secure = tls.connect({ socket, servername: options.host }, () => cb(null, secure));
+      secure.on('error', cb);
+    });
+    req.on('error', cb);
+    req.end();
+  }
+}
+function wsOptions() {
+  if (/^wss:/.test(URL) && (process.env.https_proxy || process.env.HTTPS_PROXY)) {
+    return { agent: new EgressProxyAgent() };
+  }
+  return {};
+}
 const DB = path.join(os.tmpdir(), `hac-test-db-${process.pid}.json`);
 
 let failures = 0;
@@ -35,7 +72,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 function health() {
   return new Promise((resolve, reject) => {
-    http.get(`http://127.0.0.1:${PORT}/health`, (res) => {
+    (HEALTH_URL.startsWith('https') ? https : http).get(HEALTH_URL, (res) => {
       let d = '';
       res.on('data', (c) => (d += c));
       res.on('end', () => resolve(JSON.parse(d)));
@@ -53,7 +90,7 @@ class Client {
   }
   connect(deviceId) {
     return new Promise((resolve, reject) => {
-      this.ws = new WebSocket(URL);
+      this.ws = new WebSocket(URL, EXTERNAL ? wsOptions() : {});
       this.ws.on('open', () => {
         this.send({ t: 'hello', deviceId });
         resolve();
@@ -121,15 +158,15 @@ function botPlay(client, buyParity, maxFighters, tickMs = 250) {
 }
 
 async function main() {
-  const server = spawn(process.execPath, [path.join(__dirname, '..', 'server.js')], {
+  const server = EXTERNAL ? null : spawn(process.execPath, [path.join(__dirname, '..', 'server.js')], {
     env: { ...process.env, PORT: String(PORT), HAC_FAST: '1', HAC_DB_FILE: DB },
     stdio: ['ignore', 'pipe', 'pipe'],
   });
-  server.stderr.on('data', (d) => process.stderr.write('[server] ' + d));
+  if (server) server.stderr.on('data', (d) => process.stderr.write('[server] ' + d));
   try {
     // Wait for health
     let up = false;
-    for (let i = 0; i < 50 && !up; i++) {
+    for (let i = 0; i < (EXTERNAL ? 300 : 50) && !up; i++) {
       try { const h = await health(); up = h.ok; } catch (e) { await sleep(200); }
     }
     assert(up, 'server health endpoint up');
@@ -253,7 +290,7 @@ async function main() {
 
     for (const c of cs) c.close();
   } finally {
-    server.kill('SIGTERM');
+    if (server) server.kill('SIGTERM');
     try { fs.unlinkSync(DB); } catch (e) {}
   }
   console.log(failures === 0 ? '\nALL TESTS PASSED' : `\n${failures} ASSERTION(S) FAILED`);
