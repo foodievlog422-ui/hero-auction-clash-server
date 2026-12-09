@@ -24,7 +24,11 @@
  *     quests* {day, assigned[], progress{}, claimed{}},
  *     achievements* {unlocked{}, claimed{}},
  *     stats* {currentStreak, bestStreak, totalCharsBought,
- *             charBuyCounts{}, favCharacter}, createdAt }
+ *             charBuyCounts{}, favCharacter},
+ *     recentPlayers** [{uid, name, ts}] most-recent-first, cap 12
+ *             (** Team Update: co-players from recent matches, recorded
+ *             by Matchmaking at every match start; feeds the social
+ *             lobby's Recent Players panel), createdAt }
  */
 const ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const COIN_HOUR_LIMIT = 20;
@@ -64,6 +68,7 @@ function ensureShape(acc) {
   if (!acc.stats.charBuyCounts || typeof acc.stats.charBuyCounts !== 'object') acc.stats.charBuyCounts = {};
   if (typeof acc.stats.favCharacter !== 'string') acc.stats.favCharacter = '';
   if (!Array.isArray(acc.friends)) acc.friends = [];
+  if (!Array.isArray(acc.recentPlayers)) acc.recentPlayers = [];
   if (acc.googleName === undefined) acc.googleName = null;
   if (acc.googleEmail === undefined) acc.googleEmail = null;
   return acc;
@@ -88,6 +93,7 @@ async function createGuestAccount(store, deviceId) {
     coinWindowStart: 0,
     coinMatchCount: 0,
     friends: [], // Phase 3: [uid, ...] one-directional friend list
+    recentPlayers: [], // Team Update: [{uid, name, ts}] recent co-players
     lastSpin: 0,
     owned: {},
     equipped: null,

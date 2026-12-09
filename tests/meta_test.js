@@ -136,7 +136,7 @@ async function main() {
   try {
     let up = false;
     for (let i = 0; i < 40 && !up; i++) {
-      try { const h = await health(); up = h.ok; if (up) assert(h.version === '0.4' && h.persistence === 'json', 'health: version 0.4, json persistence'); } catch (e) { await sleep(250); }
+      try { const h = await health(); up = h.ok; if (up) assert(h.version === '0.5' && h.persistence === 'json', 'health: version 0.5, json persistence'); } catch (e) { await sleep(250); }
     }
     if (!up) throw new Error('server did not come up');
 

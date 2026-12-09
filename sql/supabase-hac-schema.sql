@@ -31,8 +31,12 @@ create table if not exists hac.accounts (
   quests            jsonb not null default '{}',   -- {day, assigned[], progress{}, claimed{}}
   achievements      jsonb not null default '{}',   -- {unlocked{}, claimed{}}
   stats             jsonb not null default '{}',   -- {currentStreak, bestStreak, totalCharsBought, charBuyCounts{}, favCharacter}
+  recent_players    jsonb not null default '[]',   -- Team Update: [{uid, name, ts}] recent co-players
   created_at        integer not null default 0
 );
+
+-- Team Update migration for hac.accounts tables created in Phase 4:
+alter table hac.accounts add column if not exists recent_players jsonb not null default '[]';
 
 create index if not exists accounts_device_idx on hac.accounts (device_id);
 create index if not exists accounts_firebase_idx on hac.accounts (firebase_uid);

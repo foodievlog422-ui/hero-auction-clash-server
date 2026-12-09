@@ -34,6 +34,9 @@ alter table public.accounts add column if not exists quests jsonb not null defau
 alter table public.accounts add column if not exists achievements jsonb not null default '{}';
 alter table public.accounts add column if not exists stats jsonb not null default '{}';
 
+-- Team Update migration: recent co-players for the social lobby panel.
+alter table public.accounts add column if not exists recent_players jsonb not null default '[]';
+
 create index if not exists accounts_device_idx on public.accounts (device_id);
 create index if not exists accounts_firebase_idx on public.accounts (firebase_uid);
 

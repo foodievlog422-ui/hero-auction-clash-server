@@ -15,7 +15,8 @@
  *     coins, totalEarned, wins, losses, matchesPlayed,
  *     coinWindowStart (unix s), coinMatchCount, friends: [uid...],
  *     lastSpin, owned {}, equipped (itemId|null), quests {...},
- *     achievements {...}, stats {...}, createdAt }
+ *     achievements {...}, stats {...}, recentPlayers [{uid,name,ts}],
+ *     createdAt }
  */
 const fs = require('fs');
 const path = require('path');
@@ -31,6 +32,7 @@ function jsonCol(v) {
 function rowToAccount(r) {
   if (!r) return null;
   const friends = jsonCol(r.friends);
+  const recentPlayers = jsonCol(r.recent_players);
   const owned = jsonCol(r.owned);
   const quests = jsonCol(r.quests);
   const achievementsCol = jsonCol(r.achievements);
@@ -50,6 +52,7 @@ function rowToAccount(r) {
     coinWindowStart: Number(r.coin_window_start) || 0,
     coinMatchCount: Number(r.coin_match_count) || 0,
     friends: Array.isArray(friends) ? friends : [],
+    recentPlayers: Array.isArray(recentPlayers) ? recentPlayers : [],
     lastSpin: Number(r.last_spin) || 0,
     owned: (owned && typeof owned === 'object' && !Array.isArray(owned)) ? owned : {},
     equipped: r.equipped || null,
@@ -68,21 +71,23 @@ function accountToRow(a) {
     a.coinWindowStart, a.coinMatchCount, JSON.stringify(a.friends || []),
     a.lastSpin || 0, JSON.stringify(a.owned || {}), a.equipped,
     JSON.stringify(a.quests), JSON.stringify(a.achievements), JSON.stringify(a.stats),
-    a.createdAt || 0,
+    a.createdAt || 0, JSON.stringify(a.recentPlayers || []),
   ];
 }
 
 const INSERT_SQL =
   `INSERT INTO accounts (uid, device_id, firebase_uid, google_name, google_email, name,
    coins, total_earned, wins, losses, matches_played, coin_window_start, coin_match_count,
-   friends, last_spin, owned, equipped, quests, achievements, stats, created_at)
-   VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21)`;
+   friends, last_spin, owned, equipped, quests, achievements, stats, created_at,
+   recent_players)
+   VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21,$22)`;
 
 const UPDATE_SQL =
   `UPDATE accounts SET firebase_uid=$2, google_name=$3, google_email=$4, name=$5,
    coins=$6, total_earned=$7, wins=$8, losses=$9, matches_played=$10,
    coin_window_start=$11, coin_match_count=$12, friends=$13, last_spin=$14,
-   owned=$15, equipped=$16, quests=$17, achievements=$18, stats=$19 WHERE uid=$1`;
+   owned=$15, equipped=$16, quests=$17, achievements=$18, stats=$19,
+   recent_players=$20 WHERE uid=$1`;
 
 class Store {
   constructor() {
@@ -214,7 +219,7 @@ class Store {
       await this.pool.query(UPDATE_SQL, [
         row[0], row[2], row[3], row[4], row[5], row[6], row[7], row[8], row[9],
         row[10], row[11], row[12], row[13], row[14], row[15], row[16], row[17],
-        row[18], row[19],
+        row[18], row[19], row[21],
       ]);
     } else {
       this.accounts.set(acc.uid, acc);

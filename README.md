@@ -51,6 +51,15 @@ Client → server:
 | `matches_list` / `spectate` / `spectate_stop` | `matchId` | Spectate a live match read-only (max 10/match); spectators receive the normal state stream + `spectate_start`/`spectate_end`. |
 | `impossible_cleared` | | Offline Impossible win report: sets ONLY the Impossible Slayer unlock flag on the account (the +5000 is paid by the local offline economy). |
 | `link_google` | `code` | Link the 6-digit code from the `/auth/google` page (Firebase device-code linking; the HAC- UID stays). |
+| `team_create` | `mode`: duo/squad | Team Update: create a Team-Code party (FF/BGMI style) → `team_state` with a 6-char code. A team is a party for PUBLIC matchmaking — NOT a private room. |
+| `team_join` | `code` | Join a party by its 6-char code. Errors: `Team nahi mila` / `Team full hai` / `Team match me hai`. One team per player. |
+| `team_leave` / `team_ready` | `ready`: bool | Leave the party (leadership passes in join order); toggle your ready flag (display only). |
+| `team_start` | | Leader only: the whole party queues together and always lands on the SAME team; strangers fill the rest. Leader `queue_cancel` cancels for everyone. Idle lobby teams dissolve after 30 min. |
+| `team_invite` / `team_invite_accept` / `team_invite_decline` | `uid` / `code` | Invite any online player to your team (60 s TTL; no team yet → a Duo team is auto-created). Accept = `team_join` by the invite code. |
+| `social_enter` / `social_leave` | | Enter/leave the slide-over Social Lobby (instances of 20, sharded). → full `social_roster` on every change. You only appear after entering yourself. |
+| `social_sit` / `social_stand` | `seat`: `T<1-6>-<n>` | Sit at a chair (layout: T1/T2 ×2, T3/T4 ×3, T5/T6 ×4) or stand up. No free walking by design. |
+| `social_table_start` | | Seated at a table with ≥ 2 seated: start a match of EXACTLY the seated players (2 → solo 1v1, 3 → duo 2v1, 4 → duo 2v2). |
+| `recent_players` | | → `recent_players` [{uid, name, online}] — co-players from your recent matches (recorded at every match start, cap 12). |
 | *(binary frame)* | `[0x56][PCM]` | Push-to-talk voice: mono 11025 Hz 16-bit PCM, relayed ONLY to current teammates as `[0x56][uidLen][uid][PCM]`. ≤8192 B payload, ≤24 frames + ≤48 KB per second; dropped when not in a match. |
 
 Server → client:
@@ -73,7 +82,13 @@ messages, sent on connect) • `friends` {friends[{uid,name,online}]} •
 `spin_error` {message, nextSpinAt} • `shop_result` / `claim_result`
 {ok, message} • `leaderboard` {wins[], coins[]} • `matches_list`
 {matches[]} • `spectate_start` / `spectate_end` • `link_result`
-{ok, message}.
+{ok, message} • `team_state` {inTeam, code, mode, leaderUid, state,
+members[{uid,name,ready}], capacity} (broadcast on every team change) •
+`team_invite` {fromUid, fromName, code, mode} • `team_invite_sent` •
+`team_invite_declined` {byUid, byName} • `social_roster` {instanceId,
+layout{tables[{id,size,seats[]}]}, players[{uid, name, equipped,
+seat}]} • `social_left` • `recent_players` {players[{uid, name,
+online, ts}]}.
 
 HTTP: `GET /health` • `GET /auth/google` (Firebase sign-in page; needs
 `FIREBASE_WEB_CONFIG`) • `POST /auth/code` {idToken} → {code} (the
@@ -109,6 +124,8 @@ src/accounts.js      guest accounts, UID, coin cap, stats
 src/matchmaking.js   queues (solo/duo/squad) + rooms
 src/match.js         one match: auction -> team battle -> rewards -> rematch
 src/social.js        Phase 3: chat channels, voice relay, friends/invites
+src/teams.js         Team Update: Team-Code parties (codes, invites, party queue)
+src/sociallobby.js   Team Update: social lobby presence, seats, table matches
 src/meta.js          Phase 4: spin / dress shop / quests / achievements
 src/auth.js          Phase 4: Google device-code linking (JWKS verify)
 src/supabase-store.js Phase 4: same store interface over PostgREST (schema hac)
@@ -124,4 +141,6 @@ tests/spectate_test.js Phase 4 test: read-only spectate + 10-cap
 tests/auth_test.js   Phase 4 test: Google link flow (HAC_AUTH_TEST=1)
 tests/supabase_store_test.js Phase 4 test: REST store vs mock PostgREST
 tests/room_reward_test.js Phase 4 test: room x0.25 + match hooks + cap
+tests/team_test.js   Team Update test: team codes, party matchmaking, invites, expiry
+tests/social_lobby_test.js Team Update test: presence, seats, table matches, sharding
 ```

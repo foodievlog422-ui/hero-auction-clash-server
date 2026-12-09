@@ -96,6 +96,7 @@ class SupabaseStore {
       coins: a.coins, total_earned: a.totalEarned, wins: a.wins, losses: a.losses,
       matches_played: a.matchesPlayed, coin_window_start: a.coinWindowStart,
       coin_match_count: a.coinMatchCount, friends: a.friends || [],
+      recent_players: a.recentPlayers || [],
       last_spin: a.lastSpin || 0, owned: a.owned || {}, equipped: a.equipped,
       quests: a.quests, achievements: a.achievements, stats: a.stats,
       created_at: a.createdAt || 0,

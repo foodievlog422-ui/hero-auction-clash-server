@@ -1,11 +1,12 @@
 'use strict';
 /**
- * Hero Auction Clash — online game server (Phase 4).
+ * Hero Auction Clash — online game server (Team Update, v0.5).
  * One Node process: HTTP health/status + Google auth pages + one
  * WebSocket endpoint. Authoritative: clients send only intentions
  * (hello / set_name / queue / room_* / action / ready / leave_match /
  * chat / friend_* / spin / shop_* / quest claims / spectate /
- * link_google); the server validates and owns every number.
+ * link_google / team_* / social_* / recent_players); the server
+ * validates and owns every number.
  * Invalid-call counter mirrors the Roblox SecurityService:
  * >50 invalid calls in a session -> connection dropped.
  *
@@ -26,6 +27,8 @@ const { Matchmaking } = require('./src/matchmaking');
 const { Social } = require('./src/social');
 const { Meta } = require('./src/meta');
 const { GoogleAuth } = require('./src/auth');
+const { Teams } = require('./src/teams');
+const { SocialLobby } = require('./src/sociallobby');
 
 const PORT = parseInt(process.env.PORT || '8080', 10);
 const gameData = JSON.parse(fs.readFileSync(path.join(__dirname, 'data', 'game-data.json'), 'utf8'));
@@ -49,6 +52,22 @@ const social = new Social({
   store,
   matchmaking: mm,
 });
+// Team Update: Team-Code parties + the slide-over social lobby.
+const teams = new Teams({
+  store,
+  matchmaking: mm,
+  sessionByUid: (uid) => byUid.get(uid) || null,
+});
+const socialLobby = new SocialLobby({
+  store,
+  matchmaking: mm,
+  sessionByUid: (uid) => byUid.get(uid) || null,
+});
+mm.teamHooks = {
+  onMatchStart: (team) => teams.onMatchStart(team),
+  onMatchEnd: (team) => teams.onMatchEnd(team),
+};
+mm.socialLobby = socialLobby;
 
 function onlineCount() { return sessions.size; }
 
@@ -64,9 +83,10 @@ const httpServer = http.createServer((req, res) => {
     const c = mm.counts();
     res.writeHead(200, { 'Content-Type': 'application/json' });
     res.end(JSON.stringify({
-      ok: true, name: 'Hero Auction Clash Server', version: '0.4',
+      ok: true, name: 'Hero Auction Clash Server', version: '0.5',
       online: onlineCount(), ...c, persistence: store.mode,
       googleAuth: auth.configured() ? 'configured' : 'not-configured',
+      teams: teams.count(), social: socialLobby.counts(),
     }));
     return;
   }
@@ -108,6 +128,9 @@ class Session {
     this.queueMode = null;
     this.room = null;
     this.match = null;
+    this.team = null; // Team Update: party (src/teams.js) or null
+    this.partyTeam = null; // set while queued as part of a party
+    this.socialInstance = null; // Team Update: social lobby instance
     this.spectating = null; // Phase 4: Match being watched, or null
     this.invalid = 0;
     this.helloTimer = setTimeout(() => {
@@ -156,6 +179,8 @@ wss.on('connection', (ws) => {
     if (session.account) {
       sessions.delete(session);
       byUid.delete(session.account.uid);
+      socialLobby.onDisconnect(session);
+      teams.onDisconnect(session); // also cleans the party queue entry
       social.onDisconnect(session);
       meta.onDisconnect(session);
       mm.stopSpectate(session, true);
@@ -209,7 +234,55 @@ async function route(session, msg) {
       mm.joinQueue(session, String(msg.mode || ''));
       return;
     case 'queue_cancel':
-      mm.leaveQueue(session);
+      // A party's queue is leader-controlled: route it to Teams.
+      if (session.team && session.team.state === 'queued') teams.cancelQueue(session);
+      else mm.leaveQueue(session);
+      return;
+
+    // ------------------------------------------------- Team Update: party
+    case 'team_create':
+      teams.create(session, String(msg.mode || ''));
+      return;
+    case 'team_join':
+      teams.join(session, msg.code);
+      return;
+    case 'team_leave':
+      teams.leave(session);
+      return;
+    case 'team_ready':
+      teams.setReady(session, msg.ready !== false);
+      return;
+    case 'team_start':
+      teams.start(session);
+      return;
+    case 'team_invite':
+      teams.invite(session, msg.uid);
+      return;
+    case 'team_invite_accept':
+      teams.inviteAccept(session, msg.code);
+      return;
+    case 'team_invite_decline':
+      teams.inviteDecline(session, msg.code);
+      return;
+
+    // ------------------------------------------- Team Update: social lobby
+    case 'social_enter':
+      socialLobby.enter(session);
+      return;
+    case 'social_leave':
+      socialLobby.leave(session);
+      return;
+    case 'social_sit':
+      socialLobby.sit(session, msg.seat);
+      return;
+    case 'social_stand':
+      socialLobby.stand(session);
+      return;
+    case 'social_table_start':
+      socialLobby.tableStart(session);
+      return;
+    case 'recent_players':
+      await socialLobby.sendRecent(session);
       return;
     case 'room_create':
       mm.createRoom(session, String(msg.mode || 'solo'));
@@ -383,7 +456,10 @@ function cleanName(name) {
 }
 
 // -------------------------------------------------------------- watchdog
-setInterval(() => mm.watchdog(), 5000);
+setInterval(() => {
+  mm.watchdog();
+  teams.sweep(Date.now()); // dissolve teams idle 30 min in the lobby state
+}, 5000);
 
 store.init().then(() => {
   httpServer.listen(PORT, () => {
