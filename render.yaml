@@ -1,0 +1,17 @@
+# Render Blueprint for the Hero Auction Clash game server.
+# This file sits at the ROOT of the hero-auction-clash-server repo
+# (which contains only this server folder). If you ever deploy from
+# the parent hero-auction-clash-godot project repo instead, add
+# "rootDir: server" under the service.
+services:
+  - type: web
+    name: hero-auction-clash-server
+    runtime: node
+    buildCommand: npm install
+    startCommand: node server.js
+    healthCheckPath: /health
+    envVars:
+      # Set this in the Render dashboard (Supabase connection string).
+      # Without it the server uses an ephemeral local JSON file.
+      - key: DATABASE_URL
+        sync: false
