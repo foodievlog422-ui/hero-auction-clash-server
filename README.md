@@ -43,6 +43,14 @@ Client → server:
 | `friend_invite` | `uid` | Create/reuse your room and invite the friend to it. |
 | `friend_invite_accept` / `friend_invite_decline` | `code` | Answer an invite (accept joins the room). |
 | `ping` | | → `pong`. |
+| `meta_state` | | Phase 4: → `meta_state` {spin, shop, quests, achievements, stats} (also pushed on welcome and after every change). |
+| `spin` / `spin_done` | | Daily Spin: server rolls (Roblox weights), sets LastSpin BEFORE the result, awards on `spin_done` or after 8 s — exactly once. |
+| `shop_buy` / `shop_equip` / `shop_unequip` | `itemId` | Dress Shop: server-validated (TrySpend, never negative, one equipped slot; Impossible Crown equip needs the Slayer unlock). |
+| `quest_claim` / `achievement_claim` | `questId` / `achievementId` | Claim-once rewards (Roblox QuestService semantics). |
+| `leaderboard` | | → top 10 by Wins and by Coins EARNED (TotalEarned). |
+| `matches_list` / `spectate` / `spectate_stop` | `matchId` | Spectate a live match read-only (max 10/match); spectators receive the normal state stream + `spectate_start`/`spectate_end`. |
+| `impossible_cleared` | | Offline Impossible win report: sets ONLY the Impossible Slayer unlock flag on the account (the +5000 is paid by the local offline economy). |
+| `link_google` | `code` | Link the 6-digit code from the `/auth/google` page (Firebase device-code linking; the HAC- UID stays). |
 | *(binary frame)* | `[0x56][PCM]` | Push-to-talk voice: mono 11025 Hz 16-bit PCM, relayed ONLY to current teammates as `[0x56][uidLen][uid][PCM]`. ≤8192 B payload, ≤24 frames + ≤48 KB per second; dropped when not in a match. |
 
 Server → client:
@@ -59,7 +67,18 @@ readyUids} • `match_closed` • `error` {message} • `chat` {channel,
 from{uid,name}, text, ts} • `chat_history` {messages[]} (last 30 lobby
 messages, sent on connect) • `friends` {friends[{uid,name,online}]} •
 `friend_invite` {fromUid, fromName, code} • `friend_invite_sent` •
-`friend_invite_declined` {byUid, byName}.
+`friend_invite_declined` {byUid, byName} • `meta_state` {meta} •
+`toast` {text} (quest/achievement unlock notices) • `spin_result`
+{coins, segmentIndex, nextSpinAt} • `spin_awarded` {coins} •
+`spin_error` {message, nextSpinAt} • `shop_result` / `claim_result`
+{ok, message} • `leaderboard` {wins[], coins[]} • `matches_list`
+{matches[]} • `spectate_start` / `spectate_end` • `link_result`
+{ok, message}.
+
+HTTP: `GET /health` • `GET /auth/google` (Firebase sign-in page; needs
+`FIREBASE_WEB_CONFIG`) • `POST /auth/code` {idToken} → {code} (the
+server verifies the Firebase ID token itself against Google's public
+certs — no firebase-admin, no service account).
 
 ## Rules (ported 1:1 from the Roblox version)
 
@@ -90,10 +109,19 @@ src/accounts.js      guest accounts, UID, coin cap, stats
 src/matchmaking.js   queues (solo/duo/squad) + rooms
 src/match.js         one match: auction -> team battle -> rewards -> rematch
 src/social.js        Phase 3: chat channels, voice relay, friends/invites
+src/meta.js          Phase 4: spin / dress shop / quests / achievements
+src/auth.js          Phase 4: Google device-code linking (JWKS verify)
+src/supabase-store.js Phase 4: same store interface over PostgREST (schema hac)
 src/battle-logic.js  BattleLogic port (numbers identical to the game)
 data/game-data.json  roster + balance, generated from the Roblox Lua
                      source by ../tools/gen_server_data.py -- do not edit
-sql/schema.sql       accounts + match_history for Supabase
+sql/schema.sql       accounts + match_history for Supabase (pg mode)
+sql/supabase-hac-schema.sql  schema `hac` for the REST store (run once)
 tests/online_test.js protocol-level end-to-end test (spawns the server)
 tests/social_test.js Phase 3 test: chat isolation, voice relay, friends
+tests/meta_test.js   Phase 4 test: spin/shop/quests/achievements/leaderboard
+tests/spectate_test.js Phase 4 test: read-only spectate + 10-cap
+tests/auth_test.js   Phase 4 test: Google link flow (HAC_AUTH_TEST=1)
+tests/supabase_store_test.js Phase 4 test: REST store vs mock PostgREST
+tests/room_reward_test.js Phase 4 test: room x0.25 + match hooks + cap
 ```

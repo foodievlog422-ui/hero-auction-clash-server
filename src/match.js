@@ -59,8 +59,11 @@ class Match {
     this.isRoom = !!opts.isRoom;
     this.roomCode = opts.roomCode || null;
     this.store = opts.store;
+    this.meta = opts.meta || null; // Phase 4: quests/achievements hooks
     this.onEnd = opts.onEnd || (() => {});
     this.players = players;
+    this.spectators = new Map(); // uid -> {uid, name, send, isConnected, session}
+    this._rosterSnapshot = null; // last battle_start rosters (spectator join)
     this.phase = 'Init'; // Auction | Battle | Ending | Done
     this.round = null;
     this.lastActivity = Date.now();
@@ -92,6 +95,50 @@ class Match {
   broadcast(msg) {
     this.lastActivity = Date.now();
     for (const p of this.players) if (p.isConnected()) this.sendTo(p, msg);
+    for (const s of this.spectators.values()) if (s.isConnected()) this.sendTo(s, msg);
+  }
+
+  // ------------------------------------------------------------ spectate
+  /** Phase 4 spectate: read-only stream, max 10 per match (task spec). */
+  addSpectator(spec) {
+    if (this.phase === 'Done' || this.phase === 'Init') return false;
+    if (this.players.some((p) => p.uid === spec.uid)) return false;
+    if (this.spectators.has(spec.uid)) return true;
+    if (this.spectators.size >= 10) return false;
+    this.spectators.set(spec.uid, spec);
+    // Catch the joiner up with the current state:
+    if (this.phase === 'Auction' && this.round) this.broadcastState();
+    if (this.phase === 'Battle' && this._rosterSnapshot) {
+      this.sendTo(spec, { t: 'battle_start', rosters: this._rosterSnapshot });
+    }
+    if (this.phase === 'Ending') {
+      this.sendTo(spec, { t: 'spectate_end' });
+      this.spectators.delete(spec.uid);
+      if (spec.session) spec.session.spectating = null;
+      return false;
+    }
+    return true;
+  }
+
+  removeSpectator(uid, silent = false) {
+    const spec = this.spectators.get(uid);
+    if (!spec) return;
+    this.spectators.delete(uid);
+    if (spec.session && spec.session.spectating === this) spec.session.spectating = null;
+    if (!silent && spec.isConnected()) this.sendTo(spec, { t: 'spectate_end' });
+  }
+
+  _clearSpectators() {
+    for (const spec of [...this.spectators.values()]) this.removeSpectator(spec.uid);
+  }
+
+  /** Toast helper for meta hooks (quests/achievements) -> one player. */
+  _metaNotify(player, toasts) {
+    if (!toasts || !toasts.length) return;
+    for (const text of toasts) this.sendTo(player, { t: 'toast', text });
+    if (player.session) {
+      try { this.meta.pushState(player.session); } catch (e) { /* non-fatal */ }
+    }
   }
   announce(text) {
     this.lastAnnounce = text;
@@ -209,6 +256,7 @@ class Match {
           teamCount: d.team.length, spent: d.spent,
           passed: r.passed.has(p.uid), forfeited: d.forfeited,
           connected: p.isConnected(),
+          equipped: p.account ? (p.account.equipped || null) : null,
           roster: d.team.map((c) => c.Name),
         };
       }),
@@ -313,6 +361,16 @@ class Match {
         d.budget = Math.max(0, d.budget - winPrice);
         d.spent += winPrice;
         d.team.push({ ...char, draftSeq: ++this.draftSeq });
+        // Phase 4: QuestService.RecordPurchase hook (Roblox Main calls it
+        // on every sale with the post-sale team size + cumulative spend).
+        if (this.meta) {
+          const buyer = this.players.find((p) => p.uid === winner);
+          if (buyer && buyer.account) {
+            const toasts = this.meta.recordPurchase(buyer.account, char.Name, char.Tier, d.team.length, d.spent);
+            this._metaNotify(buyer, toasts);
+            try { await this.store.save(buyer.account); } catch (e) { /* non-fatal */ }
+          }
+        }
         resultText = r.buyNowWinner
           ? `🔨 BUY NOW! ${this._name(winner)} ne ${char.Name} ko $${winPrice} me turant liya!`
           : `🔨 SOLD! ${char.Name} → ${this._name(winner)} ($${winPrice})`;
@@ -336,11 +394,23 @@ class Match {
     return { HP: f.hp, Stamina: f.stamina, Tier: f.char.Tier, DamageMult: f.damageMult };
   }
   _fighterPublic(f) {
+    const owner = this.players.find((p) => p.uid === f.ownerUid);
     return {
       fid: f.fid, name: f.char.Name, tier: f.char.Tier, color: f.char.Color,
       ownerUid: f.ownerUid, ownerName: this._name(f.ownerUid), team: f.team,
+      ownerEquipped: owner && owner.account ? (owner.account.equipped || null) : null,
       maxHp: f.maxHp, hp: f.hp, stamina: Math.round(f.stamina),
     };
+  }
+
+  /** Keep the spectator-join roster snapshot roughly current. */
+  _noteFighter(pub) {
+    if (!this._rosterSnapshot) return;
+    for (const team of ['A', 'B']) {
+      const arr = this._rosterSnapshot[team] || [];
+      const i = arr.findIndex((x) => x.fid === pub.fid);
+      if (i >= 0) { arr[i] = pub; return; }
+    }
   }
 
   async runBattle(gameData) {
@@ -366,9 +436,10 @@ class Match {
         };
       });
     }
+    this._rosterSnapshot = { A: queues.A.map((f) => this._fighterPublic(f)), B: queues.B.map((f) => this._fighterPublic(f)) };
     this.broadcast({
       t: 'battle_start',
-      rosters: { A: queues.A.map((f) => this._fighterPublic(f)), B: queues.B.map((f) => this._fighterPublic(f)) },
+      rosters: this._rosterSnapshot,
     });
     this.lastBattleEventAt = Date.now();
 
@@ -477,6 +548,20 @@ class Match {
           defHp: defender.hp, defStamina: Math.round(defender.stamina),
           attHp: attacker.hp,
         });
+        this._noteFighter(this._fighterPublic(defender));
+        this._noteFighter(this._fighterPublic(attacker));
+        // Phase 4: QuestService.RecordSuper hook (Roblox Main fires it on
+        // every Super attack for the attacker's owner).
+        if (moveKey === 'Super' && this.meta) {
+          const owner = this.players.find((p) => p.uid === attacker.ownerUid);
+          if (owner && owner.account) {
+            const toasts = this.meta.recordSuper(owner.account);
+            if (toasts.length) {
+              this._metaNotify(owner, toasts);
+              try { await this.store.save(owner.account); } catch (e) { /* non-fatal */ }
+            }
+          }
+        }
         this.lastBattleEventAt = Date.now();
         await sleep(moveKey === 'Super' ? T.SUPER_MS : T.ATTACK_MS);
       }
@@ -493,6 +578,8 @@ class Match {
     const loser = winner === champ ? chall : champ;
     loser.alive = false;
     loser.hp = 0;
+    this._noteFighter(this._fighterPublic(loser));
+    this._noteFighter(this._fighterPublic(winner));
     this.broadcast({
       t: 'battle_event', kind: 'ko', fightNo,
       winnerFid: winner.fid, loserFid: loser.fid,
@@ -519,8 +606,15 @@ class Match {
       amount = Math.floor(amount * factor);
       const awarded = accounts.awardMatchCoins(p.account, amount);
       rewards.push({ uid: p.uid, coins: awarded, capped: amount > 0 && awarded === 0 });
+      // Phase 4: QuestService.RecordMatch -- Roblox order is
+      // RecordMatchResult (above) -> coins -> RecordMatch. Walkover and
+      // aborted matches never reach applyRewards (Roblox records
+      // nothing there); disconnect-wins DO record (Roblox parity).
+      let toasts = [];
+      if (this.meta) toasts = this.meta.recordMatch(p.account, { won: isWinner });
       try { await this.store.save(p.account); } catch (e) { console.warn('[match] save failed', e.message); }
       this.sendTo(p, { t: 'profile', profile: accounts.publicProfile(p.account) });
+      this._metaNotify(p, toasts);
     }
     return rewards;
   }
@@ -607,6 +701,7 @@ class Match {
       console.error('[match] error', e);
     } finally {
       this.phase = 'Done';
+      this._clearSpectators(); // spectators got match_end; now detach them
       if (!this._ended) { this._ended = true; this.onEnd(this); }
     }
   }

@@ -22,6 +22,18 @@ create table if not exists public.accounts (
 -- Phase 3 migration for databases created in Phase 2:
 alter table public.accounts add column if not exists friends jsonb not null default '[]';
 
+-- Phase 4 migration: Google link profile + spin/shop/quests/achievements/
+-- stats blobs + total earned (leaderboard "coins" board = coins EARNED).
+alter table public.accounts add column if not exists google_name text;
+alter table public.accounts add column if not exists google_email text;
+alter table public.accounts add column if not exists total_earned integer not null default 0;
+alter table public.accounts add column if not exists last_spin integer not null default 0;
+alter table public.accounts add column if not exists owned jsonb not null default '{}';
+alter table public.accounts add column if not exists equipped text;
+alter table public.accounts add column if not exists quests jsonb not null default '{}';
+alter table public.accounts add column if not exists achievements jsonb not null default '{}';
+alter table public.accounts add column if not exists stats jsonb not null default '{}';
+
 create index if not exists accounts_device_idx on public.accounts (device_id);
 create index if not exists accounts_firebase_idx on public.accounts (firebase_uid);
 

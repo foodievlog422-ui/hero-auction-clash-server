@@ -1,1 +1,18 @@
-{"dependencies":{"pg":"^8.13.1","ws":"^8.18.0"},"description":"Hero Auction Clash — authoritative online game server (Phase 2): guest accounts, matchmaking (Solo/Duo/Squad), rooms, server-run auction + team battles.","engines":{"node":">=18"},"main":"server.js","name":"hero-auction-clash-server","scripts":{"start":"node server.js","test:online":"node tests/online_test.js"},"type":"commonjs","version":"0.2.0"}
+{
+  "dependencies": {
+    "pg": "^8.13.1",
+    "ws": "^8.18.0"
+  },
+  "description": "Hero Auction Clash — authoritative online game server (Phase 4): guest accounts + Google linking, matchmaking (Solo/Duo/Squad), rooms, spectate, server-run auction + team battles, daily spin, dress shop, quests/achievements, leaderboard, chat + team voice, friends. Persistence: pg / Supabase REST / JSON.",
+  "engines": {
+    "node": ">=18"
+  },
+  "main": "server.js",
+  "name": "hero-auction-clash-server",
+  "scripts": {
+    "start": "node server.js",
+    "test:online": "node tests/online_test.js"
+  },
+  "type": "commonjs",
+  "version": "0.4.0"
+}

@@ -14,9 +14,10 @@ const TEAM_SIZES = { solo: 1, duo: 2, squad: 4 };
 const CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 
 class Matchmaking {
-  constructor(store, gameData) {
+  constructor(store, gameData, meta = null) {
     this.store = store;
     this.gameData = gameData;
+    this.meta = meta; // Phase 4 meta hooks, passed through to Match
     this.queues = { solo: [], duo: [], squad: [] }; // sessions
     this.rooms = new Map(); // code -> room
     this.matches = new Set();
@@ -42,7 +43,7 @@ class Matchmaking {
     // Sanity: both teams must have someone (alternating guarantees it for >=2)
     const match = new Match(players, {
       mode, isRoom: !!opts.isRoom, roomCode: opts.roomCode || null,
-      store: this.store,
+      store: this.store, meta: this.meta,
       onEnd: (m) => {
         this.matches.delete(m);
         for (const p of m.players) {
@@ -192,6 +193,65 @@ class Matchmaking {
         members: room.members.map((m) => ({ uid: m.account.uid, name: m.account.name })),
       });
     }
+  }
+
+  // ------------------------------------------------------------- spectate
+  /** Phase 4: matches a lobby client may watch (in Auction or Battle). */
+  listPublicMatches() {
+    const out = [];
+    for (const m of this.matches) {
+      if (m.phase !== 'Auction' && m.phase !== 'Battle') continue;
+      out.push({
+        matchId: m.id, mode: m.mode, isRoom: m.isRoom, phase: m.phase,
+        players: m.players.map((p) => p.name),
+        spectatorCount: m.spectators.size,
+      });
+    }
+    return out;
+  }
+
+  findMatch(matchId) {
+    for (const m of this.matches) if (m.id === matchId) return m;
+    return null;
+  }
+
+  /** Join a live match as a read-only spectator (max 10 per match). */
+  spectate(session, matchId) {
+    if (session.match) { session.send({ t: 'error', message: 'Pehle se match me ho' }); return; }
+    if (session.queueMode) { session.send({ t: 'error', message: 'Pehle queue chhodo' }); return; }
+    if (session.room) { session.send({ t: 'error', message: 'Pehle room chhodo' }); return; }
+    if (session.spectating) this.stopSpectate(session, true);
+    const match = this.findMatch(matchId);
+    if (!match || (match.phase !== 'Auction' && match.phase !== 'Battle')) {
+      session.send({ t: 'error', message: 'Match nahi mila ya khatam ho gaya' });
+      return;
+    }
+    const spec = {
+      uid: session.account.uid, name: session.account.name,
+      send: (m) => session.send(m), isConnected: () => session.isConnected(),
+      session,
+    };
+    if (!match.addSpectator(spec)) {
+      session.send({ t: 'error', message: 'Spectator seats full hain (max 10)' });
+      return;
+    }
+    session.spectating = match;
+    session.send({
+      t: 'spectate_start', matchId: match.id, mode: match.mode,
+      isRoom: match.isRoom, roomCode: match.roomCode, phase: match.phase,
+      teams: {
+        A: match.players.filter((p) => p.team === 'A').map((p) => ({ uid: p.uid, name: p.name })),
+        B: match.players.filter((p) => p.team === 'B').map((p) => ({ uid: p.uid, name: p.name })),
+      },
+      rosters: match.phase === 'Battle' ? match._rosterSnapshot : undefined,
+    });
+  }
+
+  stopSpectate(session, silent = false) {
+    const match = session.spectating;
+    if (!match) return;
+    session.spectating = null;
+    match.removeSpectator(session.account.uid, silent);
   }
 
   // ------------------------------------------------------------- watchdog

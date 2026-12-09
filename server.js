@@ -1,11 +1,17 @@
 'use strict';
 /**
- * Hero Auction Clash — online game server (Phase 2).
- * One Node process: HTTP health/status + one WebSocket endpoint.
- * Authoritative: clients send only intentions (hello / set_name / queue /
- * room_* / action / ready / leave_match); the server validates and owns
- * every number. Invalid-call counter mirrors the Roblox SecurityService:
+ * Hero Auction Clash — online game server (Phase 4).
+ * One Node process: HTTP health/status + Google auth pages + one
+ * WebSocket endpoint. Authoritative: clients send only intentions
+ * (hello / set_name / queue / room_* / action / ready / leave_match /
+ * chat / friend_* / spin / shop_* / quest claims / spectate /
+ * link_google); the server validates and owns every number.
+ * Invalid-call counter mirrors the Roblox SecurityService:
  * >50 invalid calls in a session -> connection dropped.
+ *
+ * Persistence (first match wins): DATABASE_URL -> Postgres (pg),
+ * SUPABASE_URL + SUPABASE_SERVICE_KEY -> Supabase REST (schema hac),
+ * otherwise a local JSON file.
  *
  * Run:  node server.js            (PORT env, default 8080)
  *       HAC_FAST=1 node server.js (test pacing)
@@ -18,12 +24,23 @@ const { Store } = require('./src/store');
 const accounts = require('./src/accounts');
 const { Matchmaking } = require('./src/matchmaking');
 const { Social } = require('./src/social');
+const { Meta } = require('./src/meta');
+const { GoogleAuth } = require('./src/auth');
 
 const PORT = parseInt(process.env.PORT || '8080', 10);
 const gameData = JSON.parse(fs.readFileSync(path.join(__dirname, 'data', 'game-data.json'), 'utf8'));
 
-const store = new Store();
-const mm = new Matchmaking(store, gameData);
+// Store selection by env (Phase 4 spec order).
+let store;
+if (!process.env.DATABASE_URL && process.env.SUPABASE_URL && process.env.SUPABASE_SERVICE_KEY) {
+  const { SupabaseStore } = require('./src/supabase-store');
+  store = new SupabaseStore();
+} else {
+  store = new Store();
+}
+const meta = new Meta(store);
+const auth = new GoogleAuth(store);
+const mm = new Matchmaking(store, gameData, meta);
 const sessions = new Set();
 const byUid = new Map(); // uid -> session (presence for friends/voice)
 const social = new Social({
@@ -47,13 +64,38 @@ const httpServer = http.createServer((req, res) => {
     const c = mm.counts();
     res.writeHead(200, { 'Content-Type': 'application/json' });
     res.end(JSON.stringify({
-      ok: true, name: 'Hero Auction Clash Server', version: '0.3',
+      ok: true, name: 'Hero Auction Clash Server', version: '0.4',
       online: onlineCount(), ...c, persistence: store.mode,
+      googleAuth: auth.configured() ? 'configured' : 'not-configured',
     }));
-  } else {
-    res.writeHead(404, { 'Content-Type': 'application/json' });
-    res.end(JSON.stringify({ ok: false, error: 'not found' }));
+    return;
   }
+  if (url.pathname === '/auth/google' && req.method === 'GET') {
+    res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
+    res.end(auth.pageHtml());
+    return;
+  }
+  if (url.pathname === '/auth/code' && req.method === 'POST') {
+    let body = '';
+    req.on('data', (chunk) => {
+      body += chunk;
+      if (body.length > 65536) req.destroy();
+    });
+    req.on('end', async () => {
+      try {
+        const parsed = JSON.parse(body || '{}');
+        const out = await auth.createCode(parsed.idToken);
+        res.writeHead(200, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify(out));
+      } catch (e) {
+        res.writeHead(401, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ ok: false, error: e.message || 'token invalid' }));
+      }
+    });
+    return;
+  }
+  res.writeHead(404, { 'Content-Type': 'application/json' });
+  res.end(JSON.stringify({ ok: false, error: 'not found' }));
 });
 
 // -------------------------------------------------------------------- WS
@@ -66,6 +108,7 @@ class Session {
     this.queueMode = null;
     this.room = null;
     this.match = null;
+    this.spectating = null; // Phase 4: Match being watched, or null
     this.invalid = 0;
     this.helloTimer = setTimeout(() => {
       if (!this.account) { try { ws.close(4001, 'hello timeout'); } catch (e) {} }
@@ -114,6 +157,8 @@ wss.on('connection', (ws) => {
       sessions.delete(session);
       byUid.delete(session.account.uid);
       social.onDisconnect(session);
+      meta.onDisconnect(session);
+      mm.stopSpectate(session, true);
       mm.leaveQueue(session, true);
       if (session.match) session.match.handleLeave(session.account.uid);
       mm.leaveRoom(session, true);
@@ -144,6 +189,7 @@ async function route(session, msg) {
     session.send({
       t: 'welcome', profile: accounts.publicProfile(acc), online: onlineCount(),
     });
+    meta.pushState(session); // Phase 4: shop/quests/spin state up front
     social.onConnect(session);
     broadcastPresence();
     return;
@@ -178,6 +224,8 @@ async function route(session, msg) {
       mm.startRoom(session);
       return;
     case 'action': {
+      // Spectators are read-only: session.match is null for them, so a
+      // spectator action lands here as an invalid call (state untouched).
       const m = session.match;
       if (!m) { session.badCall(); return; }
       const ok = m.handleAction(session.account.uid, String(msg.action || ''));
@@ -216,6 +264,111 @@ async function route(session, msg) {
     case 'friend_invite_decline':
       social.handleFriendInviteDecline(session, msg);
       return;
+
+    // ------------------------------------------------------ Phase 4 meta
+    case 'meta_state':
+      meta.pushState(session);
+      return;
+    case 'spin': {
+      const out = meta.trySpin(session);
+      if (out.ok) {
+        session.send({
+          t: 'spin_result', coins: out.coins, segmentIndex: out.segmentIndex,
+          nextSpinAt: out.nextSpinAt,
+        });
+        meta.pushState(session);
+      } else {
+        session.send({ t: 'spin_error', message: out.msg, nextSpinAt: out.nextSpinAt || 0 });
+      }
+      return;
+    }
+    case 'spin_done':
+      meta.spinDone(session);
+      return;
+    case 'shop_buy': {
+      const out = meta.buy(session.account, String(msg.itemId || ''));
+      if (out.ok) await store.save(session.account);
+      session.send({ t: 'shop_result', action: 'buy', ok: out.ok, message: out.msg });
+      if (out.ok) {
+        session.send({ t: 'profile', profile: accounts.publicProfile(session.account) });
+        meta.pushState(session);
+      }
+      return;
+    }
+    case 'shop_equip': {
+      const out = meta.equip(session.account, String(msg.itemId || ''));
+      if (out.ok) await store.save(session.account);
+      session.send({ t: 'shop_result', action: 'equip', ok: out.ok, message: out.msg });
+      if (out.ok) {
+        session.send({ t: 'profile', profile: accounts.publicProfile(session.account) });
+        meta.pushState(session);
+      }
+      return;
+    }
+    case 'shop_unequip': {
+      const out = meta.unequip(session.account);
+      await store.save(session.account);
+      session.send({ t: 'shop_result', action: 'unequip', ok: out.ok, message: out.msg });
+      session.send({ t: 'profile', profile: accounts.publicProfile(session.account) });
+      meta.pushState(session);
+      return;
+    }
+    case 'quest_claim': {
+      const out = meta.claimQuest(session.account, String(msg.questId || ''));
+      if (out.ok) await store.save(session.account);
+      session.send({ t: 'claim_result', kind: 'quest', ok: out.ok, message: out.msg });
+      if (out.ok) {
+        session.send({ t: 'profile', profile: accounts.publicProfile(session.account) });
+        meta.pushState(session);
+      }
+      return;
+    }
+    case 'achievement_claim': {
+      const out = meta.claimAchievement(session.account, String(msg.achievementId || ''));
+      if (out.ok) await store.save(session.account);
+      session.send({ t: 'claim_result', kind: 'achievement', ok: out.ok, message: out.msg });
+      if (out.ok) {
+        session.send({ t: 'profile', profile: accounts.publicProfile(session.account) });
+        meta.pushState(session);
+      }
+      return;
+    }
+    case 'leaderboard': {
+      const boards = await store.leaderboard(10);
+      session.send({ t: 'leaderboard', wins: boards.wins, coins: boards.coins });
+      return;
+    }
+    case 'impossible_cleared': {
+      // Offline Impossible win (client-run by design; the offline
+      // economy is local). Grants ONLY the Slayer unlock flag -- the
+      // 1000-coin achievement reward still goes through the normal
+      // claim path, and the flag alone buys nothing.
+      const toasts = meta.markImpossibleCleared(session.account);
+      if (toasts.length) {
+        await store.save(session.account);
+        for (const text of toasts) session.send({ t: 'toast', text });
+        meta.pushState(session);
+      }
+      return;
+    }
+    case 'link_google': {
+      const out = await auth.link(session, msg.code);
+      session.send({ t: 'link_result', ok: out.ok, message: out.msg });
+      if (out.ok) {
+        session.send({ t: 'profile', profile: accounts.publicProfile(session.account) });
+      }
+      return;
+    }
+    case 'matches_list':
+      session.send({ t: 'matches_list', matches: mm.listPublicMatches() });
+      return;
+    case 'spectate':
+      mm.spectate(session, String(msg.matchId || ''));
+      return;
+    case 'spectate_stop':
+      mm.stopSpectate(session);
+      return;
+
     case 'ping':
       session.send({ t: 'pong' });
       return;
@@ -236,4 +389,7 @@ store.init().then(() => {
   httpServer.listen(PORT, () => {
     console.log(`[server] Hero Auction Clash listening on :${PORT} (ws + http)`);
   });
+}).catch((e) => {
+  console.error('[server] store init failed:', e.message);
+  process.exit(1);
 });
