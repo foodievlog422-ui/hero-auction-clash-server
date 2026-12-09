@@ -15,8 +15,12 @@ create table if not exists public.accounts (
   matches_played    integer not null default 0,
   coin_window_start integer not null default 0,    -- hourly coin-cap window (unix seconds)
   coin_match_count  integer not null default 0,    -- coin-earning matches used in the window (cap 20)
+  friends           jsonb not null default '[]',   -- Phase 3: ["HAC-XXXXXX", ...] friend UIDs
   created_at        integer not null default 0
 );
+
+-- Phase 3 migration for databases created in Phase 2:
+alter table public.accounts add column if not exists friends jsonb not null default '[]';
 
 create index if not exists accounts_device_idx on public.accounts (device_id);
 create index if not exists accounts_firebase_idx on public.accounts (firebase_uid);

@@ -37,7 +37,13 @@ Client → server:
 | `action` | `action`: Bid1/Bid5/BuyNow/Pass/Accept/Decline/Ready… | Auction intentions only — the server validates budget, phase and turn. (`Accept`/`Decline` answer an offer; `ready` is sent as its own message, below.) |
 | `ready` | `ready`: bool | Rematch vote on the result screen. |
 | `leave_match` | | Forfeit the current match (Roblox rules). |
+| `chat` | `channel`: lobby/team/room, `text` (≤200) | Phase 3 text chat. Team = your current match team only (dies with the match); rate limit 5 msgs / 5 s. |
+| `friend_add` | `uid` | Add a friend by UID (stored on the account). |
+| `friend_list` | | → `friends` with live online status. |
+| `friend_invite` | `uid` | Create/reuse your room and invite the friend to it. |
+| `friend_invite_accept` / `friend_invite_decline` | `code` | Answer an invite (accept joins the room). |
 | `ping` | | → `pong`. |
+| *(binary frame)* | `[0x56][PCM]` | Push-to-talk voice: mono 11025 Hz 16-bit PCM, relayed ONLY to current teammates as `[0x56][uidLen][uid][PCM]`. ≤8192 B payload, ≤24 frames + ≤48 KB per second; dropped when not in a match. |
 
 Server → client:
 `welcome` {profile, online} • `profile` • `online_count` •
@@ -49,7 +55,11 @@ char, price, highestUid, offerToUid, timeLeft, duration, players[]} •
 `battle_start` {rosters} • `battle_event` {kind: fight_start / attack /
 rest / ko, …} • `match_end` {winnerTeam, winnerText, rewards[],
 walkover, disconnectWin, rematchSeconds} • `rematch_state` {readyCount,
-readyUids} • `match_closed` • `error` {message}.
+readyUids} • `match_closed` • `error` {message} • `chat` {channel,
+from{uid,name}, text, ts} • `chat_history` {messages[]} (last 30 lobby
+messages, sent on connect) • `friends` {friends[{uid,name,online}]} •
+`friend_invite` {fromUid, fromName, code} • `friend_invite_sent` •
+`friend_invite_declined` {byUid, byName}.
 
 ## Rules (ported 1:1 from the Roblox version)
 
@@ -79,9 +89,11 @@ src/store.js         JSON file store / Supabase Postgres (pg)
 src/accounts.js      guest accounts, UID, coin cap, stats
 src/matchmaking.js   queues (solo/duo/squad) + rooms
 src/match.js         one match: auction -> team battle -> rewards -> rematch
+src/social.js        Phase 3: chat channels, voice relay, friends/invites
 src/battle-logic.js  BattleLogic port (numbers identical to the game)
 data/game-data.json  roster + balance, generated from the Roblox Lua
                      source by ../tools/gen_server_data.py -- do not edit
 sql/schema.sql       accounts + match_history for Supabase
 tests/online_test.js protocol-level end-to-end test (spawns the server)
+tests/social_test.js Phase 3 test: chat isolation, voice relay, friends
 ```

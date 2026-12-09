@@ -35,6 +35,7 @@ async function createGuestAccount(store, deviceId) {
     matchesPlayed: 0,
     coinWindowStart: 0,
     coinMatchCount: 0,
+    friends: [], // Phase 3: [uid, ...] one-directional friend list
     createdAt: Math.floor(Date.now() / 1000),
   };
   await store.create(acc);

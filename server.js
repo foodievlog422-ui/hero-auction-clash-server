@@ -17,6 +17,7 @@ const { WebSocketServer } = require('ws');
 const { Store } = require('./src/store');
 const accounts = require('./src/accounts');
 const { Matchmaking } = require('./src/matchmaking');
+const { Social } = require('./src/social');
 
 const PORT = parseInt(process.env.PORT || '8080', 10);
 const gameData = JSON.parse(fs.readFileSync(path.join(__dirname, 'data', 'game-data.json'), 'utf8'));
@@ -24,6 +25,13 @@ const gameData = JSON.parse(fs.readFileSync(path.join(__dirname, 'data', 'game-d
 const store = new Store();
 const mm = new Matchmaking(store, gameData);
 const sessions = new Set();
+const byUid = new Map(); // uid -> session (presence for friends/voice)
+const social = new Social({
+  sessions: () => sessions,
+  sessionByUid: (uid) => byUid.get(uid) || null,
+  store,
+  matchmaking: mm,
+});
 
 function onlineCount() { return sessions.size; }
 
@@ -39,7 +47,7 @@ const httpServer = http.createServer((req, res) => {
     const c = mm.counts();
     res.writeHead(200, { 'Content-Type': 'application/json' });
     res.end(JSON.stringify({
-      ok: true, name: 'Hero Auction Clash Server', version: '0.2',
+      ok: true, name: 'Hero Auction Clash Server', version: '0.3',
       online: onlineCount(), ...c, persistence: store.mode,
     }));
   } else {
@@ -69,6 +77,11 @@ class Session {
       try { this.ws.send(JSON.stringify(obj)); } catch (e) { /* ignore */ }
     }
   }
+  sendBinary(buf) {
+    if (this.isConnected()) {
+      try { this.ws.send(buf); } catch (e) { /* ignore */ }
+    }
+  }
   badCall() {
     this.invalid += 1;
     if (this.invalid > 50) {
@@ -79,7 +92,12 @@ class Session {
 
 wss.on('connection', (ws) => {
   const session = new Session(ws);
-  ws.on('message', async (raw) => {
+  ws.on('message', async (raw, isBinary) => {
+    if (isBinary) {
+      // Push-to-talk voice frame (Phase 3): relayed to teammates only.
+      if (session.account) social.handleVoice(session, raw);
+      return;
+    }
     let msg;
     try { msg = JSON.parse(raw.toString()); } catch (e) { session.badCall(); return; }
     if (!msg || typeof msg.t !== 'string') { session.badCall(); return; }
@@ -94,6 +112,8 @@ wss.on('connection', (ws) => {
     clearTimeout(session.helloTimer);
     if (session.account) {
       sessions.delete(session);
+      byUid.delete(session.account.uid);
+      social.onDisconnect(session);
       mm.leaveQueue(session, true);
       if (session.match) session.match.handleLeave(session.account.uid);
       mm.leaveRoom(session, true);
@@ -120,9 +140,11 @@ async function route(session, msg) {
     session.account = acc;
     clearTimeout(session.helloTimer);
     sessions.add(session);
+    byUid.set(acc.uid, session);
     session.send({
       t: 'welcome', profile: accounts.publicProfile(acc), online: onlineCount(),
     });
+    social.onConnect(session);
     broadcastPresence();
     return;
   }
@@ -176,6 +198,24 @@ async function route(session, msg) {
       session.send({ t: 'match_closed', reason: 'left' });
       return;
     }
+    case 'chat':
+      social.handleChat(session, msg);
+      return;
+    case 'friend_add':
+      await social.handleFriendAdd(session, msg);
+      return;
+    case 'friend_list':
+      await social.sendFriendsList(session);
+      return;
+    case 'friend_invite':
+      await social.handleFriendInvite(session, msg);
+      return;
+    case 'friend_invite_accept':
+      social.handleFriendInviteAccept(session, msg);
+      return;
+    case 'friend_invite_decline':
+      social.handleFriendInviteDecline(session, msg);
+      return;
     case 'ping':
       session.send({ t: 'pong' });
       return;

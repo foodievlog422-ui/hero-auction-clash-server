@@ -8,7 +8,8 @@
  *   fully testable anywhere with zero setup.
  * Account record shape (both backends):
  *   { uid, deviceId, firebaseUid|null, name, coins, wins, losses,
- *     matchesPlayed, coinWindowStart (unix s), coinMatchCount, createdAt }
+ *     matchesPlayed, coinWindowStart (unix s), coinMatchCount,
+ *     friends: [uid, ...] (Phase 3), createdAt }
  */
 const fs = require('fs');
 const path = require('path');
@@ -92,10 +93,11 @@ class Store {
     if (this.mode === 'pg') {
       await this.pool.query(
         `INSERT INTO accounts (uid, device_id, firebase_uid, name, coins, wins, losses,
-         matches_played, coin_window_start, coin_match_count, created_at)
-         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11)`,
+         matches_played, coin_window_start, coin_match_count, friends, created_at)
+         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12)`,
         [acc.uid, acc.deviceId, acc.firebaseUid, acc.name, acc.coins, acc.wins, acc.losses,
-         acc.matchesPlayed, acc.coinWindowStart, acc.coinMatchCount, acc.createdAt]);
+         acc.matchesPlayed, acc.coinWindowStart, acc.coinMatchCount,
+         JSON.stringify(acc.friends || []), acc.createdAt]);
     } else {
       this.accounts.set(acc.uid, acc);
       if (acc.deviceId) this.byDevice.set(acc.deviceId, acc.uid);
@@ -130,9 +132,11 @@ class Store {
     if (this.mode === 'pg') {
       await this.pool.query(
         `UPDATE accounts SET firebase_uid=$2, name=$3, coins=$4, wins=$5, losses=$6,
-         matches_played=$7, coin_window_start=$8, coin_match_count=$9 WHERE uid=$1`,
+         matches_played=$7, coin_window_start=$8, coin_match_count=$9,
+         friends=$10 WHERE uid=$1`,
         [acc.uid, acc.firebaseUid, acc.name, acc.coins, acc.wins, acc.losses,
-         acc.matchesPlayed, acc.coinWindowStart, acc.coinMatchCount]);
+         acc.matchesPlayed, acc.coinWindowStart, acc.coinMatchCount,
+         JSON.stringify(acc.friends || [])]);
     } else {
       this.accounts.set(acc.uid, acc);
       this._scheduleSave();
@@ -141,10 +145,15 @@ class Store {
 }
 
 function rowToAccount(r) {
+  let friends = r.friends;
+  if (typeof friends === 'string') {
+    try { friends = JSON.parse(friends); } catch (e) { friends = []; }
+  }
   return {
     uid: r.uid, deviceId: r.device_id, firebaseUid: r.firebase_uid, name: r.name,
     coins: r.coins, wins: r.wins, losses: r.losses, matchesPlayed: r.matches_played,
     coinWindowStart: r.coin_window_start, coinMatchCount: r.coin_match_count,
+    friends: Array.isArray(friends) ? friends : [],
     createdAt: r.created_at,
   };
 }
