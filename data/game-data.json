@@ -1,0 +1,2026 @@
+{
+ "characters": [
+  {
+   "Name": "Magneto",
+   "BasePrice": 22,
+   "Tier": "S",
+   "Franchise": "X-Men",
+   "Title": null,
+   "Color": [
+    180,
+    30,
+    40
+   ],
+   "Moves": {
+    "Basic1": {
+     "Name": "Magnetic Punch",
+     "Color": [
+      150,
+      150,
+      170
+     ]
+    },
+    "Basic2": {
+     "Name": "Scrap Storm",
+     "Color": [
+      120,
+      80,
+      200
+     ]
+    },
+    "Super": {
+     "Name": "Master of Magnetism",
+     "Color": [
+      220,
+      40,
+      60
+     ]
+    }
+   }
+  },
+  {
+   "Name": "Phoenix (Jean Grey)",
+   "BasePrice": 24,
+   "Tier": "S",
+   "Franchise": "X-Men",
+   "Title": null,
+   "Color": [
+    255,
+    120,
+    30
+   ],
+   "Moves": {
+    "Basic1": {
+     "Name": "Psychic Bolt",
+     "Color": [
+      255,
+      160,
+      80
+     ]
+    },
+    "Basic2": {
+     "Name": "Phoenix Flame",
+     "Color": [
+      255,
+      90,
+      20
+     ]
+    },
+    "Super": {
+     "Name": "Phoenix Rebirth Blast",
+     "Color": [
+      255,
+      200,
+      40
+     ]
+    }
+   }
+  },
+  {
+   "Name": "Wolverine",
+   "BasePrice": 15,
+   "Tier": "A",
+   "Franchise": "X-Men",
+   "Title": null,
+   "Color": [
+    240,
+    190,
+    40
+   ],
+   "Moves": {
+    "Basic1": {
+     "Name": "Claw Slash",
+     "Color": [
+      200,
+      200,
+      210
+     ]
+    },
+    "Basic2": {
+     "Name": "Berserker Barrage",
+     "Color": [
+      240,
+      190,
+      40
+     ]
+    },
+    "Super": {
+     "Name": "Adamantium Fury",
+     "Color": [
+      220,
+      50,
+      50
+     ]
+    }
+   }
+  },
+  {
+   "Name": "Storm",
+   "BasePrice": 14,
+   "Tier": "B",
+   "Franchise": "X-Men",
+   "Title": null,
+   "Color": [
+    220,
+    225,
+    235
+   ],
+   "Moves": {
+    "Basic1": {
+     "Name": "Lightning Strike",
+     "Color": [
+      255,
+      240,
+      120
+     ]
+    },
+    "Basic2": {
+     "Name": "Hurricane Winds",
+     "Color": [
+      140,
+      180,
+      255
+     ]
+    },
+    "Super": {
+     "Name": "Tempest Wrath",
+     "Color": [
+      80,
+      120,
+      255
+     ]
+    }
+   }
+  },
+  {
+   "Name": "Cyclops",
+   "BasePrice": 10,
+   "Tier": "B",
+   "Franchise": "X-Men",
+   "Title": null,
+   "Color": [
+    40,
+    80,
+    200
+   ],
+   "Moves": {
+    "Basic1": {
+     "Name": "Optic Blast",
+     "Color": [
+      255,
+      60,
+      60
+     ]
+    },
+    "Basic2": {
+     "Name": "Ricochet Beam",
+     "Color": [
+      255,
+      100,
+      60
+     ]
+    },
+    "Super": {
+     "Name": "Full Power Visor",
+     "Color": [
+      255,
+      30,
+      30
+     ]
+    }
+   }
+  },
+  {
+   "Name": "Thor",
+   "BasePrice": 20,
+   "Tier": "A",
+   "Franchise": "Avengers",
+   "Title": null,
+   "Color": [
+    70,
+    120,
+    220
+   ],
+   "Moves": {
+    "Basic1": {
+     "Name": "Hammer Strike",
+     "Color": [
+      170,
+      190,
+      255
+     ]
+    },
+    "Basic2": {
+     "Name": "Lightning Call",
+     "Color": [
+      255,
+      240,
+      120
+     ]
+    },
+    "Super": {
+     "Name": "Asgardian Storm",
+     "Color": [
+      120,
+      160,
+      255
+     ]
+    }
+   }
+  },
+  {
+   "Name": "Iron Man",
+   "BasePrice": 18,
+   "Tier": "A",
+   "Franchise": "Avengers",
+   "Title": null,
+   "Color": [
+    200,
+    40,
+    40
+   ],
+   "Moves": {
+    "Basic1": {
+     "Name": "Repulsor Blast",
+     "Color": [
+      120,
+      220,
+      255
+     ]
+    },
+    "Basic2": {
+     "Name": "Unibeam",
+     "Color": [
+      255,
+      220,
+      100
+     ]
+    },
+    "Super": {
+     "Name": "Full Arsenal Barrage",
+     "Color": [
+      255,
+      140,
+      40
+     ]
+    }
+   }
+  },
+  {
+   "Name": "Hulk",
+   "BasePrice": 18,
+   "Tier": "A",
+   "Franchise": "Avengers",
+   "Title": null,
+   "Color": [
+    60,
+    180,
+    70
+   ],
+   "Moves": {
+    "Basic1": {
+     "Name": "Smash Punch",
+     "Color": [
+      120,
+      220,
+      120
+     ]
+    },
+    "Basic2": {
+     "Name": "Thunder Clap",
+     "Color": [
+      90,
+      200,
+      90
+     ]
+    },
+    "Super": {
+     "Name": "World Breaker Smash",
+     "Color": [
+      40,
+      160,
+      60
+     ]
+    }
+   }
+  },
+  {
+   "Name": "Captain America",
+   "BasePrice": 16,
+   "Tier": "A",
+   "Franchise": "Avengers",
+   "Title": null,
+   "Color": [
+    50,
+    80,
+    190
+   ],
+   "Moves": {
+    "Basic1": {
+     "Name": "Shield Bash",
+     "Color": [
+      180,
+      190,
+      220
+     ]
+    },
+    "Basic2": {
+     "Name": "Shield Throw",
+     "Color": [
+      220,
+      60,
+      60
+     ]
+    },
+    "Super": {
+     "Name": "Stars and Stripes Slam",
+     "Color": [
+      90,
+      130,
+      255
+     ]
+    }
+   }
+  },
+  {
+   "Name": "Hawkeye",
+   "BasePrice": 8,
+   "Tier": "C",
+   "Franchise": "Avengers",
+   "Title": null,
+   "Color": [
+    110,
+    60,
+    160
+   ],
+   "Moves": {
+    "Basic1": {
+     "Name": "Trick Arrow",
+     "Color": [
+      180,
+      120,
+      255
+     ]
+    },
+    "Basic2": {
+     "Name": "Explosive Arrow",
+     "Color": [
+      255,
+      150,
+      50
+     ]
+    },
+    "Super": {
+     "Name": "Rain of Arrows",
+     "Color": [
+      160,
+      80,
+      220
+     ]
+    }
+   }
+  },
+  {
+   "Name": "Thanos",
+   "BasePrice": 25,
+   "Tier": "S",
+   "Franchise": "MCU",
+   "Title": null,
+   "Color": [
+    140,
+    80,
+    190
+   ],
+   "Moves": {
+    "Basic1": {
+     "Name": "Titan Punch",
+     "Color": [
+      190,
+      140,
+      255
+     ]
+    },
+    "Basic2": {
+     "Name": "Infinity Slam",
+     "Color": [
+      255,
+      190,
+      60
+     ]
+    },
+    "Super": {
+     "Name": "Snap of Doom",
+     "Color": [
+      255,
+      80,
+      200
+     ]
+    }
+   }
+  },
+  {
+   "Name": "Doctor Strange",
+   "BasePrice": 17,
+   "Tier": "A",
+   "Franchise": "MCU",
+   "Title": null,
+   "Color": [
+    200,
+    60,
+    50
+   ],
+   "Moves": {
+    "Basic1": {
+     "Name": "Mystic Bolt",
+     "Color": [
+      255,
+      170,
+      60
+     ]
+    },
+    "Basic2": {
+     "Name": "Crimson Bands",
+     "Color": [
+      230,
+      50,
+      50
+     ]
+    },
+    "Super": {
+     "Name": "Eye of Agamotto",
+     "Color": [
+      80,
+      255,
+      170
+     ]
+    }
+   }
+  },
+  {
+   "Name": "Black Panther",
+   "BasePrice": 14,
+   "Tier": "B",
+   "Franchise": "MCU",
+   "Title": null,
+   "Color": [
+    45,
+    45,
+    60
+   ],
+   "Moves": {
+    "Basic1": {
+     "Name": "Claw Strike",
+     "Color": [
+      170,
+      120,
+      255
+     ]
+    },
+    "Basic2": {
+     "Name": "Kinetic Burst",
+     "Color": [
+      150,
+      80,
+      255
+     ]
+    },
+    "Super": {
+     "Name": "Vibranium Overload",
+     "Color": [
+      200,
+      160,
+      255
+     ]
+    }
+   }
+  },
+  {
+   "Name": "Spider-Man",
+   "BasePrice": 12,
+   "Tier": "B",
+   "Franchise": "MCU",
+   "Title": null,
+   "Color": [
+    210,
+    40,
+    50
+   ],
+   "Moves": {
+    "Basic1": {
+     "Name": "Web Shot",
+     "Color": [
+      240,
+      240,
+      240
+     ]
+    },
+    "Basic2": {
+     "Name": "Web Swing Kick",
+     "Color": [
+      255,
+      100,
+      100
+     ]
+    },
+    "Super": {
+     "Name": "Spidey Sense Barrage",
+     "Color": [
+      70,
+      130,
+      255
+     ]
+    }
+   }
+  },
+  {
+   "Name": "Superman",
+   "BasePrice": 26,
+   "Tier": "S",
+   "Franchise": "DC",
+   "Title": null,
+   "Color": [
+    40,
+    90,
+    220
+   ],
+   "Moves": {
+    "Basic1": {
+     "Name": "Super Punch",
+     "Color": [
+      255,
+      220,
+      80
+     ]
+    },
+    "Basic2": {
+     "Name": "Heat Vision",
+     "Color": [
+      255,
+      70,
+      40
+     ]
+    },
+    "Super": {
+     "Name": "Solar Flare Strike",
+     "Color": [
+      255,
+      190,
+      40
+     ]
+    }
+   }
+  },
+  {
+   "Name": "Batman",
+   "BasePrice": 18,
+   "Tier": "A",
+   "Franchise": "DC",
+   "Title": null,
+   "Color": [
+    55,
+    55,
+    70
+   ],
+   "Moves": {
+    "Basic1": {
+     "Name": "Batarang Throw",
+     "Color": [
+      190,
+      190,
+      200
+     ]
+    },
+    "Basic2": {
+     "Name": "Grapple Kick",
+     "Color": [
+      130,
+      140,
+      170
+     ]
+    },
+    "Super": {
+     "Name": "Dark Knight Assault",
+     "Color": [
+      90,
+      90,
+      130
+     ]
+    }
+   }
+  },
+  {
+   "Name": "Wonder Woman",
+   "BasePrice": 17,
+   "Tier": "A",
+   "Franchise": "DC",
+   "Title": null,
+   "Color": [
+    200,
+    50,
+    60
+   ],
+   "Moves": {
+    "Basic1": {
+     "Name": "Lasso Strike",
+     "Color": [
+      255,
+      210,
+      90
+     ]
+    },
+    "Basic2": {
+     "Name": "Bracelet Clash",
+     "Color": [
+      255,
+      240,
+      160
+     ]
+    },
+    "Super": {
+     "Name": "Amazonian Wrath",
+     "Color": [
+      255,
+      120,
+      60
+     ]
+    }
+   }
+  },
+  {
+   "Name": "Flash",
+   "BasePrice": 12,
+   "Tier": "B",
+   "Franchise": "DC",
+   "Title": null,
+   "Color": [
+    230,
+    40,
+    40
+   ],
+   "Moves": {
+    "Basic1": {
+     "Name": "Speed Punch",
+     "Color": [
+      255,
+      230,
+      100
+     ]
+    },
+    "Basic2": {
+     "Name": "Lightning Throw",
+     "Color": [
+      255,
+      200,
+      60
+     ]
+    },
+    "Super": {
+     "Name": "Speed Force Rush",
+     "Color": [
+      255,
+      160,
+      40
+     ]
+    }
+   }
+  },
+  {
+   "Name": "Green Lantern",
+   "BasePrice": 11,
+   "Tier": "B",
+   "Franchise": "DC",
+   "Title": null,
+   "Color": [
+    40,
+    200,
+    90
+   ],
+   "Moves": {
+    "Basic1": {
+     "Name": "Ring Blast",
+     "Color": [
+      120,
+      255,
+      150
+     ]
+    },
+    "Basic2": {
+     "Name": "Construct Hammer",
+     "Color": [
+      60,
+      230,
+      110
+     ]
+    },
+    "Super": {
+     "Name": "Willpower Surge",
+     "Color": [
+      40,
+      255,
+      140
+     ]
+    }
+   }
+  },
+  {
+   "Name": "Gojo Satoru",
+   "BasePrice": 30,
+   "Tier": "GOATED",
+   "Franchise": "Jujutsu Kaisen",
+   "Title": null,
+   "Color": [
+    240,
+    240,
+    250
+   ],
+   "Moves": {
+    "Basic1": {
+     "Name": "Blue",
+     "Color": [
+      60,
+      120,
+      255
+     ]
+    },
+    "Basic2": {
+     "Name": "Red",
+     "Color": [
+      255,
+      50,
+      50
+     ]
+    },
+    "Super": {
+     "Name": "Hollow Purple",
+     "Color": [
+      170,
+      60,
+      255
+     ]
+    }
+   }
+  },
+  {
+   "Name": "Sukuna",
+   "BasePrice": 28,
+   "Tier": "S",
+   "Franchise": "Jujutsu Kaisen",
+   "Title": null,
+   "Color": [
+    200,
+    60,
+    80
+   ],
+   "Moves": {
+    "Basic1": {
+     "Name": "Dismantle",
+     "Color": [
+      255,
+      120,
+      120
+     ]
+    },
+    "Basic2": {
+     "Name": "Cleave",
+     "Color": [
+      230,
+      60,
+      60
+     ]
+    },
+    "Super": {
+     "Name": "Malevolent Shrine",
+     "Color": [
+      180,
+      30,
+      40
+     ]
+    }
+   }
+  },
+  {
+   "Name": "Toji Fushiguro",
+   "BasePrice": 18,
+   "Tier": "A",
+   "Franchise": "Jujutsu Kaisen",
+   "Title": null,
+   "Color": [
+    70,
+    90,
+    70
+   ],
+   "Moves": {
+    "Basic1": {
+     "Name": "Cursed Slash",
+     "Color": [
+      160,
+      200,
+      160
+     ]
+    },
+    "Basic2": {
+     "Name": "Playful Cloud Strike",
+     "Color": [
+      200,
+      170,
+      120
+     ]
+    },
+    "Super": {
+     "Name": "Heavenly Restriction Assault",
+     "Color": [
+      120,
+      160,
+      120
+     ]
+    }
+   }
+  },
+  {
+   "Name": "Megumi Fushiguro",
+   "BasePrice": 9,
+   "Tier": "C",
+   "Franchise": "Jujutsu Kaisen",
+   "Title": null,
+   "Color": [
+    60,
+    60,
+    110
+   ],
+   "Moves": {
+    "Basic1": {
+     "Name": "Divine Dog Strike",
+     "Color": [
+      150,
+      150,
+      200
+     ]
+    },
+    "Basic2": {
+     "Name": "Nue Lightning",
+     "Color": [
+      255,
+      230,
+      120
+     ]
+    },
+    "Super": {
+     "Name": "Chimera Shadow Garden",
+     "Color": [
+      90,
+      70,
+      160
+     ]
+    }
+   }
+  },
+  {
+   "Name": "Sung Jinwoo",
+   "BasePrice": 27,
+   "Tier": "S",
+   "Franchise": "Solo Leveling",
+   "Title": null,
+   "Color": [
+    90,
+    50,
+    160
+   ],
+   "Moves": {
+    "Basic1": {
+     "Name": "Kasaka Fang Slash",
+     "Color": [
+      170,
+      120,
+      255
+     ]
+    },
+    "Basic2": {
+     "Name": "Shadow Army Strike",
+     "Color": [
+      120,
+      70,
+      220
+     ]
+    },
+    "Super": {
+     "Name": "Monarch Domain",
+     "Color": [
+      80,
+      30,
+      160
+     ]
+    }
+   }
+  },
+  {
+   "Name": "Cha Hae-In",
+   "BasePrice": 10,
+   "Tier": "B",
+   "Franchise": "Solo Leveling",
+   "Title": null,
+   "Color": [
+    240,
+    200,
+    90
+   ],
+   "Moves": {
+    "Basic1": {
+     "Name": "Sword Dance",
+     "Color": [
+      255,
+      230,
+      150
+     ]
+    },
+    "Basic2": {
+     "Name": "Blade Rush",
+     "Color": [
+      255,
+      210,
+      100
+     ]
+    },
+    "Super": {
+     "Name": "Fragrant Blade Finale",
+     "Color": [
+      255,
+      190,
+      70
+     ]
+    }
+   }
+  },
+  {
+   "Name": "Igris",
+   "BasePrice": 9,
+   "Tier": "C",
+   "Franchise": "Solo Leveling",
+   "Title": null,
+   "Color": [
+    170,
+    30,
+    40
+   ],
+   "Moves": {
+    "Basic1": {
+     "Name": "Knight Slash",
+     "Color": [
+      220,
+      120,
+      120
+     ]
+    },
+    "Basic2": {
+     "Name": "Crimson Charge",
+     "Color": [
+      230,
+      60,
+      60
+     ]
+    },
+    "Super": {
+     "Name": "Blood-Red Commander Wrath",
+     "Color": [
+      180,
+      20,
+      30
+     ]
+    }
+   }
+  },
+  {
+   "Name": "Goku",
+   "BasePrice": 28,
+   "Tier": "S",
+   "Franchise": "Dragon Ball Z",
+   "Title": null,
+   "Color": [
+    255,
+    130,
+    30
+   ],
+   "Moves": {
+    "Basic1": {
+     "Name": "Dragon Fist",
+     "Color": [
+      255,
+      180,
+      60
+     ]
+    },
+    "Basic2": {
+     "Name": "Ki Blast Barrage",
+     "Color": [
+      255,
+      230,
+      120
+     ]
+    },
+    "Super": {
+     "Name": "Kamehameha",
+     "Color": [
+      80,
+      180,
+      255
+     ]
+    }
+   }
+  },
+  {
+   "Name": "Vegeta",
+   "BasePrice": 25,
+   "Tier": "S",
+   "Franchise": "Dragon Ball Z",
+   "Title": null,
+   "Color": [
+    50,
+    70,
+    200
+   ],
+   "Moves": {
+    "Basic1": {
+     "Name": "Prince Rush",
+     "Color": [
+      170,
+      170,
+      255
+     ]
+    },
+    "Basic2": {
+     "Name": "Galick Gun",
+     "Color": [
+      200,
+      100,
+      255
+     ]
+    },
+    "Super": {
+     "Name": "Final Flash",
+     "Color": [
+      255,
+      230,
+      120
+     ]
+    }
+   }
+  },
+  {
+   "Name": "Frieza",
+   "BasePrice": 24,
+   "Tier": "S",
+   "Franchise": "Dragon Ball Z",
+   "Title": null,
+   "Color": [
+    235,
+    235,
+    245
+   ],
+   "Moves": {
+    "Basic1": {
+     "Name": "Tail Strike",
+     "Color": [
+      220,
+      200,
+      255
+     ]
+    },
+    "Basic2": {
+     "Name": "Death Beam",
+     "Color": [
+      255,
+      80,
+      160
+     ]
+    },
+    "Super": {
+     "Name": "Death Ball",
+     "Color": [
+      200,
+      60,
+      200
+     ]
+    }
+   }
+  },
+  {
+   "Name": "Gohan",
+   "BasePrice": 15,
+   "Tier": "B",
+   "Franchise": "Dragon Ball Z",
+   "Title": null,
+   "Color": [
+    90,
+    60,
+    170
+   ],
+   "Moves": {
+    "Basic1": {
+     "Name": "Ki Blast",
+     "Color": [
+      255,
+      230,
+      130
+     ]
+    },
+    "Basic2": {
+     "Name": "Masenko",
+     "Color": [
+      255,
+      200,
+      80
+     ]
+    },
+    "Super": {
+     "Name": "Father-Son Kamehameha",
+     "Color": [
+      100,
+      190,
+      255
+     ]
+    }
+   }
+  },
+  {
+   "Name": "Piccolo",
+   "BasePrice": 14,
+   "Tier": "B",
+   "Franchise": "Dragon Ball Z",
+   "Title": null,
+   "Color": [
+    60,
+    170,
+    80
+   ],
+   "Moves": {
+    "Basic1": {
+     "Name": "Demon Strike",
+     "Color": [
+      160,
+      255,
+      170
+     ]
+    },
+    "Basic2": {
+     "Name": "Makankosappo",
+     "Color": [
+      255,
+      220,
+      100
+     ]
+    },
+    "Super": {
+     "Name": "Hellzone Grenade",
+     "Color": [
+      255,
+      170,
+      60
+     ]
+    }
+   }
+  },
+  {
+   "Name": "Aizen",
+   "BasePrice": 24,
+   "Tier": "S",
+   "Franchise": "Bleach",
+   "Title": null,
+   "Color": [
+    230,
+    225,
+    215
+   ],
+   "Moves": {
+    "Basic1": {
+     "Name": "Kido Bolt",
+     "Color": [
+      255,
+      150,
+      200
+     ]
+    },
+    "Basic2": {
+     "Name": "Kyoka Suigetsu Illusion",
+     "Color": [
+      180,
+      160,
+      255
+     ]
+    },
+    "Super": {
+     "Name": "Hado 90: Kurohitsugi",
+     "Color": [
+      90,
+      60,
+      140
+     ]
+    }
+   }
+  },
+  {
+   "Name": "Kenpachi Zaraki",
+   "BasePrice": 18,
+   "Tier": "A",
+   "Franchise": "Bleach",
+   "Title": null,
+   "Color": [
+    80,
+    80,
+    90
+   ],
+   "Moves": {
+    "Basic1": {
+     "Name": "Wild Slash",
+     "Color": [
+      220,
+      220,
+      230
+     ]
+    },
+    "Basic2": {
+     "Name": "Zaraki Barrage",
+     "Color": [
+      200,
+      90,
+      90
+     ]
+    },
+    "Super": {
+     "Name": "Bankai Rampage",
+     "Color": [
+      230,
+      40,
+      40
+     ]
+    }
+   }
+  },
+  {
+   "Name": "Ichigo Kurosaki",
+   "BasePrice": 15,
+   "Tier": "A",
+   "Franchise": "Bleach",
+   "Title": null,
+   "Color": [
+    255,
+    150,
+    40
+   ],
+   "Moves": {
+    "Basic1": {
+     "Name": "Zangetsu Slash",
+     "Color": [
+      170,
+      210,
+      255
+     ]
+    },
+    "Basic2": {
+     "Name": "Getsuga Tensho",
+     "Color": [
+      90,
+      170,
+      255
+     ]
+    },
+    "Super": {
+     "Name": "Mugetsu",
+     "Color": [
+      60,
+      60,
+      90
+     ]
+    }
+   }
+  },
+  {
+   "Name": "Byakuya Kuchiki",
+   "BasePrice": 14,
+   "Tier": "A",
+   "Franchise": "Bleach",
+   "Title": null,
+   "Color": [
+    70,
+    70,
+    90
+   ],
+   "Moves": {
+    "Basic1": {
+     "Name": "Petal Strike",
+     "Color": [
+      255,
+      170,
+      210
+     ]
+    },
+    "Basic2": {
+     "Name": "Senbonzakura",
+     "Color": [
+      255,
+      150,
+      200
+     ]
+    },
+    "Super": {
+     "Name": "Senbonzakura Kageyoshi",
+     "Color": [
+      255,
+      120,
+      190
+     ]
+    }
+   }
+  },
+  {
+   "Name": "Gyomei Himejima",
+   "BasePrice": 24,
+   "Tier": "S",
+   "Franchise": "Demon Slayer",
+   "Title": "Stone Hashira",
+   "Color": [
+    170,
+    150,
+    120
+   ],
+   "Moves": {
+    "Basic1": {
+     "Name": "Serpentinite Bipolar",
+     "Color": [
+      208,
+      197,
+      181
+     ]
+    },
+    "Basic2": {
+     "Name": "Upper Smash",
+     "Color": [
+      170,
+      150,
+      120
+     ]
+    },
+    "Super": {
+     "Name": "Arcs of Justice",
+     "Color": [
+      170,
+      150,
+      120
+     ]
+    }
+   }
+  },
+  {
+   "Name": "Kyojuro Rengoku",
+   "BasePrice": 19,
+   "Tier": "A",
+   "Franchise": "Demon Slayer",
+   "Title": "Flame Hashira",
+   "Color": [
+    255,
+    120,
+    30
+   ],
+   "Moves": {
+    "Basic1": {
+     "Name": "Unknowing Fire",
+     "Color": [
+      255,
+      181,
+      131
+     ]
+    },
+    "Basic2": {
+     "Name": "Rising Scorching Sun",
+     "Color": [
+      255,
+      120,
+      30
+     ]
+    },
+    "Super": {
+     "Name": "Ninth Form: Rengoku",
+     "Color": [
+      255,
+      120,
+      30
+     ]
+    }
+   }
+  },
+  {
+   "Name": "Sanemi Shinazugawa",
+   "BasePrice": 18,
+   "Tier": "A",
+   "Franchise": "Demon Slayer",
+   "Title": "Wind Hashira",
+   "Color": [
+    140,
+    230,
+    200
+   ],
+   "Moves": {
+    "Basic1": {
+     "Name": "Dust Whirlwind Cutter",
+     "Color": [
+      192,
+      241,
+      225
+     ]
+    },
+    "Basic2": {
+     "Name": "Claws-Purifying Wind",
+     "Color": [
+      140,
+      230,
+      200
+     ]
+    },
+    "Super": {
+     "Name": "Idaten Typhoon",
+     "Color": [
+      140,
+      230,
+      200
+     ]
+    }
+   }
+  },
+  {
+   "Name": "Muichiro Tokito",
+   "BasePrice": 18,
+   "Tier": "A",
+   "Franchise": "Demon Slayer",
+   "Title": "Mist Hashira",
+   "Color": [
+    170,
+    200,
+    255
+   ],
+   "Moves": {
+    "Basic1": {
+     "Name": "Clouds Rising",
+     "Color": [
+      208,
+      225,
+      255
+     ]
+    },
+    "Basic2": {
+     "Name": "Shifting Flow Slash",
+     "Color": [
+      170,
+      200,
+      255
+     ]
+    },
+    "Super": {
+     "Name": "Obscuring Clouds",
+     "Color": [
+      170,
+      200,
+      255
+     ]
+    }
+   }
+  },
+  {
+   "Name": "Giyu Tomioka",
+   "BasePrice": 17,
+   "Tier": "A",
+   "Franchise": "Demon Slayer",
+   "Title": "Water Hashira",
+   "Color": [
+    60,
+    140,
+    255
+   ],
+   "Moves": {
+    "Basic1": {
+     "Name": "Water Surface Slash",
+     "Color": [
+      148,
+      192,
+      255
+     ]
+    },
+    "Basic2": {
+     "Name": "Whirlpool",
+     "Color": [
+      60,
+      140,
+      255
+     ]
+    },
+    "Super": {
+     "Name": "Dead Calm",
+     "Color": [
+      60,
+      140,
+      255
+     ]
+    }
+   }
+  },
+  {
+   "Name": "Tengen Uzui",
+   "BasePrice": 17,
+   "Tier": "A",
+   "Franchise": "Demon Slayer",
+   "Title": "Sound Hashira",
+   "Color": [
+    255,
+    200,
+    60
+   ],
+   "Moves": {
+    "Basic1": {
+     "Name": "Roar",
+     "Color": [
+      255,
+      225,
+      148
+     ]
+    },
+    "Basic2": {
+     "Name": "Constant Resounding Slashes",
+     "Color": [
+      255,
+      200,
+      60
+     ]
+    },
+    "Super": {
+     "Name": "Flamboyant Explosion Barrage",
+     "Color": [
+      255,
+      200,
+      60
+     ]
+    }
+   }
+  },
+  {
+   "Name": "Mitsuri Kanroji",
+   "BasePrice": 16,
+   "Tier": "A",
+   "Franchise": "Demon Slayer",
+   "Title": "Love Hashira",
+   "Color": [
+    255,
+    130,
+    180
+   ],
+   "Moves": {
+    "Basic1": {
+     "Name": "Shivers of First Love",
+     "Color": [
+      255,
+      186,
+      214
+     ]
+    },
+    "Basic2": {
+     "Name": "Love Pangs",
+     "Color": [
+      255,
+      130,
+      180
+     ]
+    },
+    "Super": {
+     "Name": "Catlove Shower",
+     "Color": [
+      255,
+      130,
+      180
+     ]
+    }
+   }
+  },
+  {
+   "Name": "Obanai Iguro",
+   "BasePrice": 14,
+   "Tier": "B",
+   "Franchise": "Demon Slayer",
+   "Title": "Serpent Hashira",
+   "Color": [
+    110,
+    200,
+    120
+   ],
+   "Moves": {
+    "Basic1": {
+     "Name": "Winding Serpent Slash",
+     "Color": [
+      175,
+      225,
+      181
+     ]
+    },
+    "Basic2": {
+     "Name": "Venom Fangs of the Narrow Head",
+     "Color": [
+      110,
+      200,
+      120
+     ]
+    },
+    "Super": {
+     "Name": "Slithering Serpent",
+     "Color": [
+      110,
+      200,
+      120
+     ]
+    }
+   }
+  },
+  {
+   "Name": "Shinobu Kocho",
+   "BasePrice": 11,
+   "Tier": "B",
+   "Franchise": "Demon Slayer",
+   "Title": "Insect Hashira",
+   "Color": [
+    190,
+    120,
+    255
+   ],
+   "Moves": {
+    "Basic1": {
+     "Name": "Butterfly Dance: Caprice",
+     "Color": [
+      219,
+      181,
+      255
+     ]
+    },
+    "Basic2": {
+     "Name": "Bee Sting: True Flutter",
+     "Color": [
+      190,
+      120,
+      255
+     ]
+    },
+    "Super": {
+     "Name": "Dragonfly: Compound Eye Hexagon",
+     "Color": [
+      190,
+      120,
+      255
+     ]
+    }
+   }
+  },
+  {
+   "Name": "Kokushibo",
+   "BasePrice": 29,
+   "Tier": "S",
+   "Franchise": "Demon Slayer",
+   "Title": "Upper Moon 1",
+   "Color": [
+    120,
+    60,
+    200
+   ],
+   "Moves": {
+    "Basic1": {
+     "Name": "Dark Moon, Evening Palace",
+     "Color": [
+      181,
+      148,
+      225
+     ]
+    },
+    "Basic2": {
+     "Name": "Perpetual Night Lonely Moon",
+     "Color": [
+      120,
+      60,
+      200
+     ]
+    },
+    "Super": {
+     "Name": "Catastrophe Tenman Crescent Moon",
+     "Color": [
+      129,
+      27,
+      90
+     ]
+    }
+   }
+  },
+  {
+   "Name": "Akaza",
+   "BasePrice": 27,
+   "Tier": "S",
+   "Franchise": "Demon Slayer",
+   "Title": "Upper Moon 3",
+   "Color": [
+    90,
+    200,
+    255
+   ],
+   "Moves": {
+    "Basic1": {
+     "Name": "Compass Needle",
+     "Color": [
+      164,
+      225,
+      255
+     ]
+    },
+    "Basic2": {
+     "Name": "Air Type",
+     "Color": [
+      90,
+      200,
+      255
+     ]
+    },
+    "Super": {
+     "Name": "Annihilation Type",
+     "Color": [
+      116,
+      90,
+      115
+     ]
+    }
+   }
+  },
+  {
+   "Name": "Doma",
+   "BasePrice": 26,
+   "Tier": "S",
+   "Franchise": "Demon Slayer",
+   "Title": "Upper Moon 2",
+   "Color": [
+    150,
+    230,
+    255
+   ],
+   "Moves": {
+    "Basic1": {
+     "Name": "Freezing Clouds",
+     "Color": [
+      197,
+      241,
+      255
+     ]
+    },
+    "Basic2": {
+     "Name": "Lotus Vines",
+     "Color": [
+      150,
+      230,
+      255
+     ]
+    },
+    "Super": {
+     "Name": "Frost Buddha",
+     "Color": [
+      142,
+      104,
+      115
+     ]
+    }
+   }
+  },
+  {
+   "Name": "Gyokko",
+   "BasePrice": 18,
+   "Tier": "A",
+   "Franchise": "Demon Slayer",
+   "Title": "Upper Moon 5",
+   "Color": [
+    60,
+    200,
+    170
+   ],
+   "Moves": {
+    "Basic1": {
+     "Name": "Vase Teleport Strike",
+     "Color": [
+      148,
+      225,
+      208
+     ]
+    },
+    "Basic2": {
+     "Name": "Thousand Needle Fish Blast",
+     "Color": [
+      60,
+      200,
+      170
+     ]
+    },
+    "Super": {
+     "Name": "Poison Fish Barrage",
+     "Color": [
+      102,
+      90,
+      76
+     ]
+    }
+   }
+  },
+  {
+   "Name": "Hantengu",
+   "BasePrice": 17,
+   "Tier": "A",
+   "Franchise": "Demon Slayer",
+   "Title": "Upper Moon 4",
+   "Color": [
+    255,
+    230,
+    80
+   ],
+   "Moves": {
+    "Basic1": {
+     "Name": "Sekido: Lightning Rage",
+     "Color": [
+      255,
+      241,
+      159
+     ]
+    },
+    "Basic2": {
+     "Name": "Karaku: Wind Gust",
+     "Color": [
+      255,
+      230,
+      80
+     ]
+    },
+    "Super": {
+     "Name": "Zohakuten: Combined Fury",
+     "Color": [
+      190,
+      104,
+      36
+     ]
+    }
+   }
+  },
+  {
+   "Name": "Gyutaro",
+   "BasePrice": 16,
+   "Tier": "A",
+   "Franchise": "Demon Slayer",
+   "Title": "Upper Moon 6",
+   "Color": [
+    200,
+    40,
+    60
+   ],
+   "Moves": {
+    "Basic1": {
+     "Name": "Blood Sickle Slash",
+     "Color": [
+      225,
+      137,
+      148
+     ]
+    },
+    "Basic2": {
+     "Name": "Flying Blood Sickles",
+     "Color": [
+      200,
+      40,
+      60
+     ]
+    },
+    "Super": {
+     "Name": "Poison Blood Sickle Storm",
+     "Color": [
+      165,
+      18,
+      27
+     ]
+    }
+   }
+  },
+  {
+   "Name": "Daki",
+   "BasePrice": 12,
+   "Tier": "B",
+   "Franchise": "Demon Slayer",
+   "Title": "Upper Moon 6",
+   "Color": [
+    255,
+    90,
+    150
+   ],
+   "Moves": {
+    "Basic1": {
+     "Name": "Obi Strike",
+     "Color": [
+      255,
+      164,
+      197
+     ]
+    },
+    "Basic2": {
+     "Name": "Obi Storm",
+     "Color": [
+      255,
+      90,
+      150
+     ]
+    },
+    "Super": {
+     "Name": "Blood Sickle Fury",
+     "Color": [
+      190,
+      40,
+      68
+     ]
+    }
+   }
+  },
+  {
+   "Name": "Kaigaku",
+   "BasePrice": 9,
+   "Tier": "C",
+   "Franchise": "Demon Slayer",
+   "Title": "Ex-Upper Moon 6",
+   "Color": [
+    255,
+    230,
+    60
+   ],
+   "Moves": {
+    "Basic1": {
+     "Name": "Thunderclap and Flash",
+     "Color": [
+      255,
+      241,
+      148
+     ]
+    },
+    "Basic2": {
+     "Name": "Rumble and Flash",
+     "Color": [
+      255,
+      230,
+      60
+     ]
+    },
+    "Super": {
+     "Name": "Thunderclap and Flash: Eightfold",
+     "Color": [
+      190,
+      104,
+      27
+     ]
+    }
+   }
+  }
+ ],
+ "tierPower": {
+  "A": 6,
+  "B": 4,
+  "C": 2,
+  "GOATED": 10,
+  "S": 8
+ },
+ "balance": {
+  "CritChance": 0.12,
+  "CritMult": 1.5,
+  "DamageVariance": 0.12,
+  "DefenderStaminaLossFactor": 0.15,
+  "DodgeChance": {
+   "Basic1": 0.12,
+   "Basic2": 0.12,
+   "Super": 0
+  },
+  "MaxTurnsPerFight": 40,
+  "MoveDamage": {
+   "Basic1": 10,
+   "Basic2": 14,
+   "Super": 38
+  },
+  "MoveStaminaCost": {
+   "Basic1": 8,
+   "Basic2": 12,
+   "Super": 40
+  },
+  "RestGain": 25,
+  "StaminaMax": 100,
+  "TierDamageMult": {
+   "A": 1.15,
+   "B": 1,
+   "C": 0.9,
+   "GOATED": 1.6,
+   "S": 1.35
+  },
+  "TierHP": {
+   "A": 105,
+   "B": 90,
+   "C": 75,
+   "GOATED": 150,
+   "S": 125
+  },
+  "TurnRegen": 8
+ }
+}
